@@ -1,10 +1,10 @@
 {
-  "network": "localhost",
+  "network": "sepolia",
   "chainId": 31337,
-  "deployedAt": "2026-10-22T09:41:45.434Z",
+  "deployedAt": "2026-11-30T20:50:14.735Z",
   "contracts": {
     "AssetRegistry": {
-      "address": "0x1fA02b2d6A771842690194Cf62D91bdd92BfE28d",
+      "address": "0x6ec14DC70641676fa74340f5627e302976C88Eab",
       "abi": [
         {
           "inputs": [],
@@ -578,7 +578,7 @@
       ]
     },
     "AssetToken": {
-      "address": "0xdbC43Ba45381e02825b14322cDdd15eC4B3164E6",
+      "address": "0x99e15CA2Af100Df8206Ee455b0649650E552B9B0",
       "abi": [
         {
           "inputs": [
@@ -1461,7 +1461,7 @@
       ]
     },
     "MockPaymentToken": {
-      "address": "0x4C4a2f8c81640e47606d3fd77B353E87Ba015584",
+      "address": "0x31c5f9527ce8A4e643A3606f13F5490749ad40Ba",
       "abi": [
         {
           "inputs": [
@@ -2097,7 +2097,7 @@
       ]
     },
     "AssetMarketplace": {
-      "address": "0x21dF544947ba3E8b3c32561399E88B52Dc8b2823",
+      "address": "0xA459c7e7aC05f42C10436Cb1362393d0d303336C",
       "abi": [
         {
           "inputs": [
@@ -2582,7 +2582,7 @@
       ]
     },
     "TokenMarketplace": {
-      "address": "0x07882Ae1ecB7429a84f1D53048d35c4bB2056877",
+      "address": "0xcC252e310d90aE77f006B9D4935B15763EaBb070",
       "abi": [
         {
           "inputs": [
@@ -4240,7 +4240,7 @@
       ]
     },
     "AssetGovernance": {
-      "address": "0xD8a5a9b31c3C0232E196d518E89Fd8bF83AcAd43",
+      "address": "0x2869772cCD68f340ec901668E9081Abb4086EFB7",
       "abi": [
         {
           "inputs": [
@@ -4764,7 +4764,7 @@
       ]
     },
     "SnapshotProfitDistribution": {
-      "address": "0xDC11f7E700A4c898AE5CAddB1082cFfa76512aDD",
+      "address": "0x7135e56b59EF95cFae4583E3554AAd7F7C0D914F",
       "abi": [
         {
           "inputs": [
@@ -5206,7 +5206,7 @@
       ]
     },
     "ProfitDistribution": {
-      "address": "0x51A1ceB83B83F1985a81C295d1fF28Afef186E02",
+      "address": "0xD24bf420247e903c9a910C37F19f4A47B45d7cd6",
       "abi": [
         {
           "inputs": [
@@ -5431,6 +5431,19 @@
           ],
           "name": "RoundFunded",
           "type": "event"
+        },
+        {
+          "inputs": [],
+          "name": "MIN_CLAIM_WINDOW",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
         },
         {
           "inputs": [
@@ -5886,7 +5899,7 @@
       ]
     },
     "AssetValuationRegistry": {
-      "address": "0x36b58F5C1969B7b6591D752ea6F5486D069010AB",
+      "address": "0x1E6F5D5b7e28e84Df570A75c739026E69D7f3FF4",
       "abi": [
         {
           "inputs": [
@@ -6484,7 +6497,7 @@
       ]
     },
     "PropertySale": {
-      "address": "0x0355B7B8cb128fA5692729Ab3AAa199C1753f726",
+      "address": "0x72bBdf79BD5d38E0995aA69c2F75198576F63f93",
       "abi": [
         {
           "inputs": [
@@ -6725,6 +6738,25 @@
             {
               "indexed": true,
               "internalType": "address",
+              "name": "caller",
+              "type": "address"
+            }
+          ],
+          "name": "StaleApprovalReclaimed",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "offerId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
               "name": "voter",
               "type": "address"
             },
@@ -6777,6 +6809,32 @@
         },
         {
           "inputs": [],
+          "name": "MAX_VOTING_DURATION",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "SETTLEMENT_DEADLINE",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
           "name": "VOTE_NO",
           "outputs": [
             {
@@ -6809,6 +6867,25 @@
               "internalType": "uint8",
               "name": "",
               "type": "uint8"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "approvedAt",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
             }
           ],
           "stateMutability": "view",
@@ -7330,6 +7407,19 @@
           "type": "function"
         },
         {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "offerId",
+              "type": "uint256"
+            }
+          ],
+          "name": "reclaimStaleApproval",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
           "inputs": [],
           "name": "renounceOwnership",
           "outputs": [],
@@ -7388,8 +7478,5 @@
         }
       ]
     }
-  },
-  "previousTokenMarketplaces": [
-    "0x2E2Ed0Cfd3AD2f1d34481277b3204d807Ca2F8c2"
-  ]
+  }
 }

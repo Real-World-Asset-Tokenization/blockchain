@@ -1,6 +1,6 @@
 {
   "network": "sepolia",
-  "chainId": 31337,
+  "chainId": 11155111,
   "deployedAt": "2026-11-30T20:50:14.735Z",
   "contracts": {
     "AssetRegistry": {

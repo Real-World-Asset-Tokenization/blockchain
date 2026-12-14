@@ -75,9 +75,10 @@ describe("Security hardening", function () {
       return sale.connect(buyer).createOffer(ASSET, await mUSD.getAddress(), PRICE, duration);
     }
 
-    it("rejects an unbounded voting duration", async function () {
-      await expect(makeOffer(31 * DAY)).to.be.revertedWith("Voting duration too long");
-      await makeOffer(30 * DAY);
+    it("rejects any voting period other than the fixed 7 days", async function () {
+      await expect(makeOffer(31 * DAY)).to.be.revertedWith("Voting period is fixed at 7 days");
+      await expect(makeOffer(1 * DAY)).to.be.revertedWith("Voting period is fixed at 7 days");
+      await makeOffer(7 * DAY);
     });
 
     it("lets anyone return the escrow when an approved sale is never settled", async function () {

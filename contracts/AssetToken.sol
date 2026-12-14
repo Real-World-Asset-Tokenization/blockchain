@@ -42,6 +42,10 @@ contract AssetToken is ERC1155, Ownable, ReentrancyGuard, IAssetToken {
     mapping(uint256 => bool) public override transfersLocked;
 
     event TransfersLockChanged(uint256 indexed assetId, bool locked);
+    event SaleTokensTransferred(uint256 indexed assetId, address indexed from, address indexed to, uint256 amount);
+
+    // True only inside transferForSale, so the sale contract can move tokens while holder transfers are frozen.
+    bool private _saleTransfer;
 
     modifier onlyAdminOrRegistry() {
         require(
@@ -159,6 +163,30 @@ contract AssetToken is ERC1155, Ownable, ReentrancyGuard, IAssetToken {
     }
 
     /**
+     * @dev Delivers a holder's whole balance to the buyer of a whole-property sale. Only a contract the
+     * owner authorized (the PropertySale contract) can call it, and only while the asset's transfers are
+     * frozen by a sale, so it cannot be used to take tokens from holders in normal trading. PropertySale
+     * calls it only after the sale is settled and every holder has been paid.
+     */
+    function transferForSale(uint256 assetId, address from, address to) external override returns (uint256 moved) {
+        require(authorizedCallers[msg.sender], "Caller is not an authorized sale contract");
+        require(transfersLocked[assetId], "No sale in progress for this asset");
+        require(to != address(0) && from != to, "Invalid transfer");
+        moved = balanceOf(from, assetId);
+        if (moved == 0) return 0;
+
+        uint256[] memory ids = new uint256[](1);
+        uint256[] memory values = new uint256[](1);
+        ids[0] = assetId;
+        values[0] = moved;
+        _saleTransfer = true;
+        _update(from, to, ids, values);
+        _saleTransfer = false;
+
+        emit SaleTokensTransferred(assetId, from, to, moved);
+    }
+
+    /**
      * @dev Freezes or unfreezes transfers between holders of an asset. Minting is not affected.
      * The sale contract locks transfers while owners vote so the vote snapshot and the payout
      * snapshot stay identical.
@@ -239,7 +267,7 @@ contract AssetToken is ERC1155, Ownable, ReentrancyGuard, IAssetToken {
         for (uint256 i = 0; i < ids.length; i++) {
             uint256 id = ids[i];
             require(
-                from == address(0) || to == address(0) || !transfersLocked[id],
+                from == address(0) || to == address(0) || _saleTransfer || !transfersLocked[id],
                 "Transfers locked: property sale in progress"
             );
             uint256 snapId = currentSnapshotId[id];

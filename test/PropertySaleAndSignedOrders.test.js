@@ -256,7 +256,7 @@ describe("Signed marketplace orders, resale royalty and full-property sale", fun
       await assetToken.connect(a).safeTransferFrom(a.address, b.address, ASSET, 10n, "0x");
     });
 
-    it("needs more than 50% of ALL tokens, not 50% of the votes cast", async function () {
+    it("needs 75% of ALL tokens (Companies Act No. 7 of 2007, s.143), not 75% of the votes cast", async function () {
       await sale.openVoting(offerId);
       await sale.connect(d).castVote(offerId, 1); // 100 yes of 1,000 -> 10%
       await expect(sale.finalize(offerId)).to.be.revertedWith("Voting still open");
@@ -266,20 +266,21 @@ describe("Signed marketplace orders, resale royalty and full-property sale", fun
       expect((await sale.getOffer(offerId)).status).to.equal(4n); // Rejected
     });
 
-    it("passes as soon as yes votes exceed half of all tokens", async function () {
+    it("passes as soon as yes votes reach 75% of all tokens", async function () {
       await sale.openVoting(offerId);
       await sale.connect(owner).castVote(offerId, 1); // 400
-      await sale.connect(a).castVote(offerId, 1);     // 200 -> 600 of 1,000
+      await sale.connect(a).castVote(offerId, 1);     // 200 -> 600
+      await sale.connect(b).castVote(offerId, 1);     // 150 -> 750 of 1,000
       await sale.finalize(offerId);
       const offer = await sale.getOffer(offerId);
       expect(offer.status).to.equal(3n); // Approved
-      expect(offer.yesVotes).to.equal(600n);
+      expect(offer.yesVotes).to.equal(750n);
     });
 
-    it("exactly 50% is not enough", async function () {
+    it("a simple majority (60%) is not enough", async function () {
       await sale.openVoting(offerId);
       await sale.connect(owner).castVote(offerId, 1); // 400
-      await sale.connect(d).castVote(offerId, 1);     // 100 -> exactly 500 of 1,000
+      await sale.connect(a).castVote(offerId, 1);     // 200 -> 600 of 1,000
       await expect(sale.finalize(offerId)).to.be.revertedWith("Voting still open");
 
       await time.increase(DURATION + 1);
@@ -287,13 +288,43 @@ describe("Signed marketplace orders, resale royalty and full-property sale", fun
       expect((await sale.getOffer(offerId)).status).to.equal(4n); // Rejected
     });
 
-    it("rejects early once enough tokens vote no that approval is impossible", async function () {
+    it("just under 75% is not enough, exactly 75% is", async function () {
       await sale.openVoting(offerId);
-      await sale.connect(owner).castVote(offerId, 2); // 400 no
-      await sale.connect(a).castVote(offerId, 2);     // 200 no
-      await sale.connect(d).castVote(offerId, 2);     // 100 no -> 700 no
+      await sale.connect(owner).castVote(offerId, 1); // 400
+      await sale.connect(a).castVote(offerId, 1);     // 200
+      await sale.connect(c).castVote(offerId, 1);     // 150 -> exactly 750 of 1,000
       await sale.finalize(offerId);
-      expect((await sale.getOffer(offerId)).status).to.equal(4n); // Rejected, voting window still open
+      expect((await sale.getOffer(offerId)).status).to.equal(3n); // Approved
+    });
+
+    it("tokens that do not vote are not counted as yes", async function () {
+      await sale.openVoting(offerId);
+      await sale.connect(owner).castVote(offerId, 1); // 400 yes, nobody else votes
+      await time.increase(DURATION + 1);
+      await sale.finalize(offerId);
+      expect((await sale.getOffer(offerId)).status).to.equal(4n); // Rejected
+    });
+
+    it("only accepts the fixed 7-day voting period", async function () {
+      await mUSD.mint(buyer.address, SALE_PRICE);
+      await mUSD.connect(buyer).approve(await sale.getAddress(), SALE_PRICE);
+      await expect(
+        sale.connect(buyer).createOffer(ASSET, await mUSD.getAddress(), SALE_PRICE, 3 * 24 * 3600)
+      ).to.be.revertedWith("Voting period is fixed at 7 days");
+    });
+
+    it("rejects early once more than 25% vote no, because 75% yes is then impossible", async function () {
+      await sale.openVoting(offerId);
+      await sale.connect(owner).castVote(offerId, 2); // 400 no -> 40% no, window still open
+      await sale.finalize(offerId);
+      expect((await sale.getOffer(offerId)).status).to.equal(4n); // Rejected
+    });
+
+    it("does not reject early while 75% yes is still possible (exactly 25% no)", async function () {
+      await sale.openVoting(offerId);
+      await sale.connect(b).castVote(offerId, 2); // 150 no
+      await sale.connect(d).castVote(offerId, 2); // 100 no -> exactly 250 no (25%): 750 yes is still reachable
+      await expect(sale.finalize(offerId)).to.be.revertedWith("Voting still open");
     });
 
     it("blocks double votes, late votes and holders with no tokens at the snapshot", async function () {
@@ -339,6 +370,7 @@ describe("Signed marketplace orders, resale royalty and full-property sale", fun
       await sale.openVoting(offerId);
       await sale.connect(owner).castVote(offerId, 1);
       await sale.connect(a).castVote(offerId, 1);
+      await sale.connect(b).castVote(offerId, 1); // 750 of 1,000 = 75%
       await sale.finalize(offerId);
 
       const holders = HOLDINGS();
@@ -364,6 +396,7 @@ describe("Signed marketplace orders, resale royalty and full-property sale", fun
       await sale.openVoting(offerId);
       await sale.connect(owner).castVote(offerId, 1);
       await sale.connect(a).castVote(offerId, 1);
+      await sale.connect(b).castVote(offerId, 1);
       await sale.finalize(offerId);
       const holders = HOLDINGS();
       const saleAddress = await sale.getAddress();
@@ -388,6 +421,7 @@ describe("Signed marketplace orders, resale royalty and full-property sale", fun
       await sale.openVoting(offerId);
       await sale.connect(owner).castVote(offerId, 1);
       await sale.connect(a).castVote(offerId, 1);
+      await sale.connect(b).castVote(offerId, 1);
       await sale.finalize(offerId);
 
       const before = await mUSD.balanceOf(buyer.address);

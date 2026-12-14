@@ -1,0 +1,26 @@
+[
+  {
+    "_id": "6b1c0cdcf5f2079391bf3d9f",
+    "offerId": 2,
+    "claimant": "0x8ce63c2a924d9cdfc7b94798ffd5af091a5c1ed5",
+    "amount": "1556000000",
+    "proof": [
+      "0x7366e64f457bdd056755dbe251af31b1eace30bcb5feaefde75ae580a0dc3930"
+    ],
+    "__v": 0,
+    "createdAt": "2026-12-11T14:46:52.907Z",
+    "updatedAt": "2026-12-11T14:46:52.907Z"
+  },
+  {
+    "_id": "6b1c0cdcf5f2079391bf3da0",
+    "offerId": 2,
+    "claimant": "0xc603a232b7eead424ebbbd7306ebe36ff4725f2b",
+    "amount": "444000000",
+    "proof": [
+      "0x1157b0f2ba78902221c41ddbeba01ca9bc643625b945614d68ba7c3fb85cbe22"
+    ],
+    "__v": 0,
+    "createdAt": "2026-12-11T14:46:52.907Z",
+    "updatedAt": "2026-12-11T14:46:52.907Z"
+  }
+]

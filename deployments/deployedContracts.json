@@ -1,10 +1,10 @@
 {
   "network": "sepolia",
   "chainId": 11155111,
-  "deployedAt": "2026-11-30T20:50:14.735Z",
+  "deployedAt": "2026-12-12T10:25:27.103Z",
   "contracts": {
     "AssetRegistry": {
-      "address": "0x6ec14DC70641676fa74340f5627e302976C88Eab",
+      "address": "0xfDB8F119604bfC0BF7a8728bB43a8923a628B133",
       "abi": [
         {
           "inputs": [],
@@ -578,7 +578,7 @@
       ]
     },
     "AssetToken": {
-      "address": "0x99e15CA2Af100Df8206Ee455b0649650E552B9B0",
+      "address": "0x7Cbf27928bcD0b2D22D10eB2141651E257F3A77D",
       "abi": [
         {
           "inputs": [
@@ -793,6 +793,37 @@
             }
           ],
           "name": "OwnershipTransferred",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "assetId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "SaleTokensTransferred",
           "type": "event"
         },
         {
@@ -1410,6 +1441,35 @@
         {
           "inputs": [
             {
+              "internalType": "uint256",
+              "name": "assetId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address",
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "to",
+              "type": "address"
+            }
+          ],
+          "name": "transferForSale",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "moved",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "address",
               "name": "newOwner",
               "type": "address"
@@ -1461,7 +1521,7 @@
       ]
     },
     "MockPaymentToken": {
-      "address": "0x31c5f9527ce8A4e643A3606f13F5490749ad40Ba",
+      "address": "0x109544025E8e6532DEDF7f6b99DC93D31120A141",
       "abi": [
         {
           "inputs": [
@@ -2097,7 +2157,7 @@
       ]
     },
     "AssetMarketplace": {
-      "address": "0xA459c7e7aC05f42C10436Cb1362393d0d303336C",
+      "address": "0x7DDdAA06032f67e300BaA1Dc7CBC4C87C76b6ad9",
       "abi": [
         {
           "inputs": [
@@ -2582,7 +2642,7 @@
       ]
     },
     "TokenMarketplace": {
-      "address": "0xcC252e310d90aE77f006B9D4935B15763EaBb070",
+      "address": "0xBBBB0715e755E6c1fd1645B10B209b0BF870d96a",
       "abi": [
         {
           "inputs": [
@@ -4240,7 +4300,7 @@
       ]
     },
     "AssetGovernance": {
-      "address": "0xA075a86F8A2a8be64ab23bA69d30bDe0eC225d9c",
+      "address": "0xCdb419947A0d094f21A6601366F2e90320910E29",
       "abi": [
         {
           "inputs": [
@@ -4823,7 +4883,7 @@
       ]
     },
     "SnapshotProfitDistribution": {
-      "address": "0x7135e56b59EF95cFae4583E3554AAd7F7C0D914F",
+      "address": "0xeD06B055d0c60b40Dd31f6A62Df338dBabEfab12",
       "abi": [
         {
           "inputs": [
@@ -5265,7 +5325,7 @@
       ]
     },
     "ProfitDistribution": {
-      "address": "0xD24bf420247e903c9a910C37F19f4A47B45d7cd6",
+      "address": "0x8d2b7280a5dc9242668734b7CBDDE3493F0872E3",
       "abi": [
         {
           "inputs": [
@@ -5958,7 +6018,7 @@
       ]
     },
     "AssetValuationRegistry": {
-      "address": "0x1E6F5D5b7e28e84Df570A75c739026E69D7f3FF4",
+      "address": "0x8b2D079ea1C281fa737facf08Ca941FF38a7E0Cd",
       "abi": [
         {
           "inputs": [
@@ -6556,7 +6616,7 @@
       ]
     },
     "PropertySale": {
-      "address": "0x72bBdf79BD5d38E0995aA69c2F75198576F63f93",
+      "address": "0x944257dc6fe603D5ca44ce55A1BdF5D697E0124e",
       "abi": [
         {
           "inputs": [
@@ -6776,6 +6836,25 @@
               "type": "uint256"
             },
             {
+              "indexed": true,
+              "internalType": "address",
+              "name": "buyer",
+              "type": "address"
+            }
+          ],
+          "name": "SaleCompleted",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "offerId",
+              "type": "uint256"
+            },
+            {
               "indexed": false,
               "internalType": "bytes32",
               "name": "merkleRoot",
@@ -6802,6 +6881,31 @@
             }
           ],
           "name": "StaleApprovalReclaimed",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "offerId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "holder",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "TokensDelivered",
           "type": "event"
         },
         {
@@ -6868,6 +6972,19 @@
         },
         {
           "inputs": [],
+          "name": "APPROVAL_PERCENT",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
           "name": "MAX_VOTING_DURATION",
           "outputs": [
             {
@@ -6926,6 +7043,19 @@
               "internalType": "uint8",
               "name": "",
               "type": "uint8"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "VOTING_PERIOD",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
             }
           ],
           "stateMutability": "view",
@@ -7488,12 +7618,49 @@
         {
           "inputs": [
             {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "tokensDelivered",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "address",
               "name": "newOwner",
               "type": "address"
             }
           ],
           "name": "transferOwnership",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "offerId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address[]",
+              "name": "holders",
+              "type": "address[]"
+            }
+          ],
+          "name": "transferTokensToBuyer",
           "outputs": [],
           "stateMutability": "nonpayable",
           "type": "function"
@@ -7537,5 +7704,9 @@
         }
       ]
     }
-  }
+  },
+  "previousPropertySales": [
+    "0x813F1A91b616580f3c06c3f1DD82e68a8bbdc451",
+    "0xff440708EaCb5798756e3A7C5D8CA54e480D2De2"
+  ]
 }

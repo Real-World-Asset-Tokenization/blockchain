@@ -82,7 +82,7 @@ async function main() {
   await (await tokenMarketplace.setValuationRegistry(valuationRegistryAddress)).wait();
   console.log("✔ [9/9] AssetValuationRegistry deployed to:", valuationRegistryAddress);
 
-  // 10. Deploy PropertySale (full-property sale: escrow, >50% token vote, Merkle payout)
+  // 10. Deploy PropertySale (full-property sale: escrow, 75% token vote over a fixed 7 days (Companies Act No. 7 of 2007, s.143), Merkle payout)
   const PropertySale = await hre.ethers.getContractFactory("PropertySale");
   const propertySale = await PropertySale.deploy(tokenAddress);
   await propertySale.waitForDeployment();

@@ -33,6 +33,7 @@ async function main() {
   // Trades made on earlier marketplaces stay readable: the apps read events from every address listed here.
   data.previousTokenMarketplaces = [...(data.previousTokenMarketplaces || []), data.contracts.TokenMarketplace.address];
   data.contracts.TokenMarketplace = { address, abi };
+  data.firstDeployedAt = data.firstDeployedAt || data.deployedAt;
   data.deployedAt = new Date().toISOString();
 
   const dirs = [

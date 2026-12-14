@@ -169,7 +169,8 @@ describe("Threat model checks", function () {
 
     it("T-S4 KNOWN LIMITATION: an approved sale keeps transfers locked until the platform confirms or cancels it", async function () {
       await sale.openVoting(1n);
-      await sale.connect(owner).castVote(1n, 1); // the owner's 600 tokens are more than half
+      await sale.connect(owner).castVote(1n, 1); // the owner's 600 tokens are not yet 75%
+      await sale.connect(a).castVote(1n, 1);     // 600 + 300 = 90%
       await sale.finalize(1n);
       await time.increase(DURATION * 10);
       await expect(assetToken.connect(a).safeTransferFrom(a.address, b.address, ASSET, 1n, "0x"))
@@ -182,6 +183,7 @@ describe("Threat model checks", function () {
     it("T-S5 KNOWN LIMITATION: the payout root is published by the platform and not checked against balances on-chain", async function () {
       await sale.openVoting(1n);
       await sale.connect(owner).castVote(1n, 1);
+      await sale.connect(a).castVote(1n, 1);
       await sale.finalize(1n);
       // Any non-zero root is accepted. The guard is that claims can never exceed the escrowed price.
       await sale.confirmSale(1n, ethers.keccak256("0x1234"));

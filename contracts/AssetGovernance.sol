@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
+import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import "./interfaces/IAssetToken.sol";
 
 /**
  * @title AssetGovernance
- * @dev On-chain token-weighted governance for fractional real-world assets.
- * Utilizes snapshot balances to prevent double voting and post-snapshot transfer manipulation.
+ * @dev Token-weighted voting on decisions about a property (renovation, new lease and so on).
+ * Voting power is the balance when the proposal was created, so tokens cannot vote twice by moving.
+ *
+ * The contract has no owner: nobody can end a vote early, change a result or swap the token contract.
+ * Votes can be cast directly, or signed off-chain (EIP-712) and submitted by anyone in one batch.
  */
-contract AssetGovernance is Ownable, ReentrancyGuard {
-    IAssetToken public assetToken;
-    uint256 public nextProposalId = 1;
-
+contract AssetGovernance is ReentrancyGuard, EIP712 {
     enum ProposalStatus { Active, Passed, Rejected, Executed }
 
     struct Proposal {
@@ -31,6 +32,14 @@ contract AssetGovernance is Ownable, ReentrancyGuard {
         bool finalized;
         ProposalStatus status;
     }
+
+    bytes32 public constant VOTE_TYPEHASH = keccak256("Vote(uint256 proposalId,uint8 support)");
+    uint256 public constant MAX_VOTING_BLOCKS = 216000; // 30 days of 12-second blocks
+    uint256 public constant MAX_DESCRIPTION_BYTES = 600;
+    uint256 public constant QUORUM_PERCENT = 20; // share of ALL tokens that must take part
+
+    IAssetToken public immutable assetToken;
+    uint256 public nextProposalId = 1;
 
     // proposalId => Proposal
     mapping(uint256 => Proposal) public proposals;
@@ -58,12 +67,7 @@ contract AssetGovernance is Ownable, ReentrancyGuard {
 
     event ProposalFinalized(uint256 indexed proposalId, ProposalStatus status, uint256 yesVotes, uint256 noVotes);
 
-    constructor(address _assetToken) Ownable(msg.sender) {
-        require(_assetToken != address(0), "Invalid asset token address");
-        assetToken = IAssetToken(_assetToken);
-    }
-
-    function setAssetToken(address _assetToken) external onlyOwner {
+    constructor(address _assetToken) EIP712("AssetGovernance", "1") {
         require(_assetToken != address(0), "Invalid asset token address");
         assetToken = IAssetToken(_assetToken);
     }
@@ -81,7 +85,9 @@ contract AssetGovernance is Ownable, ReentrancyGuard {
     ) external nonReentrant returns (uint256) {
         require(assetToken.isTokenized(assetId), "Asset not tokenized");
         require(bytes(description).length > 0, "Description required");
+        require(bytes(description).length <= MAX_DESCRIPTION_BYTES, "Description too long");
         require(votingDurationBlocks > 0, "Duration must be > 0");
+        require(votingDurationBlocks <= MAX_VOTING_BLOCKS, "Voting duration too long");
 
         // The proposer must hold shares in the asset
         require(assetToken.balanceOf(msg.sender, assetId) > 0, "Proposer must hold asset shares");
@@ -120,58 +126,54 @@ contract AssetGovernance is Ownable, ReentrancyGuard {
     }
 
     /**
-     * @dev Casts a vote on a proposal.
-     * Voting power is determined by snapshot balance on AssetToken.
+     * @dev Casts a vote on a proposal and pays the gas.
      * @param support 1 = YES, 2 = NO, 3 = ABSTAIN
      */
     function castVote(uint256 proposalId, uint8 support) external nonReentrant {
-        Proposal storage p = proposals[proposalId];
-        require(p.proposalId != 0, "Proposal not found");
-        require(block.number <= p.endBlock, "Voting period ended");
-        require(!p.finalized, "Proposal already finalized");
-        require(!hasVoted[proposalId][msg.sender], "Already voted on this proposal");
-        require(support >= 1 && support <= 3, "Invalid support choice (1=Yes, 2=No, 3=Abstain)");
-
-        uint256 weight = assetToken.balanceOfAtSnapshot(msg.sender, p.assetId, p.snapshotId);
-        require(weight > 0, "No voting weight at proposal snapshot");
-
-        hasVoted[proposalId][msg.sender] = true;
-        voteChoice[proposalId][msg.sender] = support;
-        p.totalWeightVoted += weight;
-
-        if (support == 1) {
-            p.yesVotes += weight;
-        } else if (support == 2) {
-            p.noVotes += weight;
-        } else if (support == 3) {
-            p.abstainVotes += weight;
-        }
-
-        emit VoteCast(proposalId, msg.sender, support, weight);
+        (uint256 weight, string memory problem) = _check(proposalId, msg.sender, support);
+        require(bytes(problem).length == 0, problem);
+        _record(proposalId, msg.sender, support, weight);
     }
 
     /**
-     * @dev Finalizes a proposal after deadline or admin call.
+     * @dev Submits many off-chain signed votes in one transaction. Any account can relay them.
+     * An entry that cannot be counted (bad signature, already voted, no balance at the snapshot)
+     * is skipped so one bad entry cannot block the rest. Returns how many were counted.
+     */
+    function castVotesBySig(
+        uint256 proposalId,
+        uint8[] calldata choices,
+        bytes[] calldata signatures
+    ) external nonReentrant returns (uint256 counted) {
+        require(choices.length == signatures.length, "Length mismatch");
+        for (uint256 i = 0; i < choices.length; i++) {
+            bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(VOTE_TYPEHASH, proposalId, choices[i])));
+            (address voter, ECDSA.RecoverError err, ) = ECDSA.tryRecover(digest, signatures[i]);
+            if (err != ECDSA.RecoverError.NoError) continue;
+            (uint256 weight, string memory problem) = _check(proposalId, voter, choices[i]);
+            if (bytes(problem).length != 0) continue;
+            _record(proposalId, voter, choices[i], weight);
+            counted++;
+        }
+    }
+
+    /**
+     * @dev Anyone can finalize once voting has ended, or earlier only if the result can no longer change:
+     * more than half of ALL tokens said yes, or at least half said no.
+     * Passing needs at least QUORUM_PERCENT of all tokens to vote and more yes than no.
      */
     function finalizeProposal(uint256 proposalId) external nonReentrant returns (ProposalStatus) {
         Proposal storage p = proposals[proposalId];
         require(p.proposalId != 0, "Proposal not found");
         require(!p.finalized, "Already finalized");
-        require(block.number > p.endBlock || msg.sender == owner(), "Voting still active");
+
+        uint256 supply = assetToken.totalShares(p.assetId);
+        bool decided = p.yesVotes * 2 > supply || p.noVotes * 2 >= supply;
+        require(block.number > p.endBlock || decided, "Voting still active");
 
         p.finalized = true;
-        uint256 totalAssetShares = assetToken.totalShares(p.assetId);
-
-        // Simple majority with quorum rule:
-        // Quorum: at least 20% of total shares participated
-        // Majority: yesVotes > noVotes
-        bool quorumMet = (p.totalWeightVoted * 100) / totalAssetShares >= 20;
-
-        if (quorumMet && p.yesVotes > p.noVotes) {
-            p.status = ProposalStatus.Passed;
-        } else {
-            p.status = ProposalStatus.Rejected;
-        }
+        bool quorumMet = p.totalWeightVoted * 100 >= supply * QUORUM_PERCENT;
+        p.status = quorumMet && p.yesVotes > p.noVotes ? ProposalStatus.Passed : ProposalStatus.Rejected;
 
         emit ProposalFinalized(proposalId, p.status, p.yesVotes, p.noVotes);
         return p.status;
@@ -179,5 +181,39 @@ contract AssetGovernance is Ownable, ReentrancyGuard {
 
     function getProposal(uint256 proposalId) external view returns (Proposal memory) {
         return proposals[proposalId];
+    }
+
+    /// @dev The voter's weight, or the reason this vote cannot be counted.
+    function _check(uint256 proposalId, address voter, uint8 support)
+        private
+        view
+        returns (uint256 weight, string memory problem)
+    {
+        Proposal storage p = proposals[proposalId];
+        if (p.proposalId == 0) return (0, "Proposal not found");
+        if (block.number > p.endBlock) return (0, "Voting period ended");
+        if (p.finalized) return (0, "Proposal already finalized");
+        if (hasVoted[proposalId][voter]) return (0, "Already voted on this proposal");
+        if (support < 1 || support > 3) return (0, "Invalid support choice (1=Yes, 2=No, 3=Abstain)");
+
+        weight = assetToken.balanceOfAtSnapshot(voter, p.assetId, p.snapshotId);
+        if (weight == 0) return (0, "No voting weight at proposal snapshot");
+    }
+
+    function _record(uint256 proposalId, address voter, uint8 support, uint256 weight) private {
+        Proposal storage p = proposals[proposalId];
+        hasVoted[proposalId][voter] = true;
+        voteChoice[proposalId][voter] = support;
+        p.totalWeightVoted += weight;
+
+        if (support == 1) {
+            p.yesVotes += weight;
+        } else if (support == 2) {
+            p.noVotes += weight;
+        } else {
+            p.abstainVotes += weight;
+        }
+
+        emit VoteCast(proposalId, voter, support, weight);
     }
 }

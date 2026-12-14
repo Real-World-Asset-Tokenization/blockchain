@@ -34,6 +34,9 @@ interface IAssetToken is IERC1155 {
     function setTransfersLocked(uint256 assetId, bool locked) external;
     function transfersLocked(uint256 assetId) external view returns (bool);
 
+    // Moves a holder's whole balance to the buyer once a whole-property sale has been paid out
+    function transferForSale(uint256 assetId, address from, address to) external returns (uint256 moved);
+
     // Snapshot mechanism for Governance & Profit Distribution modules
     function createSnapshot(uint256 assetId) external returns (uint256);
     function balanceOfAtSnapshot(

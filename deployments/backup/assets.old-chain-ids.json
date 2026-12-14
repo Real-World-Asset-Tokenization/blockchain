@@ -1,0 +1,22 @@
+[
+  {
+    "_id": "6ad66fa866cf1f528adadd54",
+    "assetId": 184054,
+    "name": "test23",
+    "blockchainAssetId": 1
+  },
+  {
+    "_id": "6ad764d94372ae4a4fb560b3",
+    "assetId": 953938,
+    "name": "Galle",
+    "blockchainAssetId": 4,
+    "txHash": "0x85a0e44949c80cf898908753c400e93e28834927bdc472531b31d51129ebd2cd"
+  },
+  {
+    "_id": "6ad6fa0c68154c0b45e74858",
+    "assetId": 612334,
+    "name": "Kegalle",
+    "blockchainAssetId": 2,
+    "txHash": "0xae90f574f1e26e8b20372ea67ceaf52fe9d538707275659dd32737a7436abe76"
+  }
+]

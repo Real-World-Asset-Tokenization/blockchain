@@ -29,6 +29,39 @@ npm install
 
 ---
 
+## Clone & Run (Teammates)
+
+The contracts are already deployed on the public Sepolia testnet. Do not redeploy; use the existing addresses in `deployments/sepolia.json`.
+
+```bash
+git clone https://github.com/Real-World-Asset-Tokenization/blockchain.git
+cd blockchain
+npm install
+npx hardhat console --network sepolia
+```
+
+Create `.env` in the `blockchain` folder:
+
+```
+SEPOLIA_RPC_URL=<your Sepolia RPC URL, e.g. Alchemy>
+PRIVATE_KEY=<your own test wallet key, never a wallet with real funds>
+```
+
+Compile and run the tests:
+
+```bash
+npx hardhat compile
+npx hardhat test
+```
+
+Run any script against Sepolia:
+
+```bash
+npx hardhat run scripts/<script-name>.js --network sepolia
+```
+
+---
+
 ## 3. How to Run & Deploy
 
 ### Step 1: Start the Local Blockchain Node
